@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>IncuantaQ — Dashboard Maestro Meta Ads</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+:root{
+  --ink:#0F172A;--ink2:#1E293B;--ink3:#64748B;--ink4:#94A3B8;
+  --line:#E2E8F0;--line2:#F1F5F9;--bg:#EFF2F7;--card:#FFFFFF;
+  --r:14px;--r-sm:8px;
+  --sh:0 1px 4px rgba(0,0,0,.06);--sh-md:0 4px 20px rgba(0,0,0,.10);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:"Sora",sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;font-size:14px;}
+
+/* TOPBAR */
+.topbar{height:60px;background:linear-gradient(135deg,#06090F 0%,#0F1D35 60%,#1A2F55 100%);display:flex;align-items:center;justify-content:space-between;padding:0 2rem;position:sticky;top:0;z-index:200;box-shadow:0 2px 20px rgba(0,0,0,.4);}
+.brand{display:flex;align-items:center;gap:12px;}
+.brand-mark{width:36px;height:36px;border-radius:9px;background:linear-gradient(135deg,#3B82F6,#6366F1);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:800;color:#fff;}
+.brand-name{font-size:15px;font-weight:700;color:#fff;}
+.brand-sub{font-size:10px;color:rgba(255,255,255,.45);}
+.topbar-right{display:flex;align-items:center;gap:10px;}
+.live{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:20px;padding:5px 12px;font-size:11px;font-weight:600;color:rgba(255,255,255,.75);}
+.live-dot{width:7px;height:7px;border-radius:50%;background:#4ADE80;box-shadow:0 0 6px #4ADE80;animation:blink 2s infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.btn-sm{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);color:#fff;border-radius:var(--r-sm);padding:6px 14px;font-family:"Sora",sans-serif;font-size:11px;font-weight:600;cursor:pointer;transition:background .2s;}
+.btn-sm:hover{background:rgba(255,255,255,.18);}
+
+/* FILTER BAR */
+.fbar{background:var(--card);border-bottom:1px solid var(--line);padding:10px 2rem;display:flex;align-items:center;gap:10px;flex-wrap:wrap;position:sticky;top:60px;z-index:100;}
+.fl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--ink3);}
+.fi{font-family:"Sora",sans-serif;font-size:12px;padding:5px 10px;border:1.5px solid var(--line);border-radius:var(--r-sm);background:var(--line2);color:var(--ink);cursor:pointer;outline:none;}
+.fi:focus{border-color:#3B82F6;}
+.fsep{width:1px;height:20px;background:var(--line);}
+.btn-clear{background:var(--line2);color:var(--ink3);border:1px solid var(--line);border-radius:var(--r-sm);padding:5px 12px;font-family:"Sora",sans-serif;font-size:11px;cursor:pointer;}
+.last-upd{font-size:10px;color:var(--ink3);margin-left:auto;}
+
+/* SUMMARY ROW */
+.summary{max-width:1400px;margin:1.5rem auto 0;padding:0 1.5rem;}
+.sum-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:1.2rem;}
+.sum-kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:1rem 1.2rem;box-shadow:var(--sh);}
+.sum-kpi::before{content:"";display:block;width:28px;height:3px;border-radius:2px;background:var(--acc,var(--line));margin-bottom:8px;}
+.sk-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--ink3);margin-bottom:2px;}
+.sk-val{font-size:20px;font-weight:800;letter-spacing:-1px;line-height:1;}
+.sk-sub{font-size:10px;color:var(--ink4);margin-top:2px;}
+
+/* CHARTS ROW */
+.charts-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:1.2rem;}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:1.2rem;box-shadow:var(--sh);}
+.card-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;}
+.card-t{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--ink2);}
+.card-sub{font-size:10px;color:var(--ink3);}
+
+/* CLIENT GRID */
+.section-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--ink3);margin-bottom:.8rem;display:flex;align-items:center;gap:8px;}
+.section-title span{background:var(--ink);color:#fff;font-size:10px;padding:2px 8px;border-radius:20px;}
+.client-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:2rem;}
+
+/* CLIENT CARD */
+.ccard{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;box-shadow:var(--sh);transition:transform .2s,box-shadow .2s;cursor:pointer;}
+.ccard:hover{transform:translateY(-3px);box-shadow:var(--sh-md);}
+.ccard-top{height:5px;}
+.ccard-body{padding:1rem 1.1rem;}
+.ccard-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:.9rem;}
+.ccard-id{display:flex;align-items:center;gap:9px;}
+.ccard-ic{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+.ccard-name{font-size:13px;font-weight:700;line-height:1.2;}
+.ccard-link{font-size:10px;color:var(--ink3);text-decoration:none;display:flex;align-items:center;gap:3px;}
+.ccard-link:hover{color:#3B82F6;}
+.ccard-status{font-size:10px;font-weight:700;padding:3px 8px;border-radius:10px;}
+.st-ok{background:#DCFCE7;color:#166534;}
+.st-load{background:#FEF3C7;color:#92400E;}
+.st-err{background:#FEE2E2;color:#991B1B;}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:.7rem;}
+.met{background:var(--line2);border-radius:8px;padding:7px 8px;text-align:center;}
+.met-l{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--ink3);margin-bottom:1px;}
+.met-v{font-size:13px;font-weight:800;line-height:1;letter-spacing:-.5px;}
+.metrics-2{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;}
+.ccard-footer{padding:.7rem 1.1rem;background:var(--line2);border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;}
+.cf-left{font-size:10px;color:var(--ink3);}
+.cf-right{font-size:10px;font-weight:600;color:#3B82F6;cursor:pointer;text-decoration:none;}
+.cf-right:hover{text-decoration:underline;}
+
+/* LOADING */
+.ccard-skeleton .met-v{background:var(--line);color:transparent;border-radius:4px;animation:shimmer 1.5s infinite;}
+@keyframes shimmer{0%,100%{opacity:.5}50%{opacity:1}}
+.loading-overlay{position:fixed;inset:0;background:rgba(6,9,15,.88);z-index:500;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;}
+.loading-overlay.hidden{display:none;}
+.spinner{width:44px;height:44px;border:4px solid rgba(255,255,255,.2);border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg)}}
+.load-msg{color:#fff;font-size:14px;font-weight:600;}
+.load-sub{color:rgba(255,255,255,.5);font-size:12px;}
+.progress-bar{width:260px;height:4px;background:rgba(255,255,255,.15);border-radius:2px;overflow:hidden;}
+.progress-fill{height:100%;background:#3B82F6;border-radius:2px;transition:width .4s;}
+
+/* SEARCH */
+.search-box{font-family:"Sora",sans-serif;font-size:12px;padding:5px 12px;border:1.5px solid var(--line);border-radius:20px;background:var(--line2);color:var(--ink);outline:none;width:180px;}
+.search-box:focus{border-color:#3B82F6;}
+.no-results{display:flex;flex-direction:column;align-items:center;padding:3rem;gap:8px;color:var(--ink3);font-size:13px;}
+
+/* SORT */
+.sort-row{display:flex;align-items:center;gap:8px;margin-bottom:.8rem;}
+.sort-btn{font-family:"Sora",sans-serif;font-size:11px;padding:4px 12px;border:1.5px solid var(--line);border-radius:20px;background:var(--line2);color:var(--ink3);cursor:pointer;}
+.sort-btn.active{background:var(--ink);color:#fff;border-color:var(--ink);}
+
+footer{text-align:center;padding:1.5rem;font-size:11px;color:var(--ink3);border-top:1px solid var(--line);margin-top:1rem;}
+
+@media(max-width:1100px){.client-grid{grid-template-columns:repeat(2,1fr)}.sum-grid{grid-template-columns:repeat(3,1fr)}.charts-row{grid-template-columns:1fr}}
+@media(max-width:700px){.client-grid{grid-template-columns:1fr}.sum-grid{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="spinner"></div>
+  <div class="load-msg" id="loadMsg">Cargando portafolio...</div>
+  <div class="load-sub" id="loadSub">Conectando con Meta Ads API</div>
+  <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+</div>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark">IQ</div>
+    <div>
+      <div class="brand-name">IncuantaQ — Dashboard Maestro</div>
+      <div class="brand-sub">Portafolio Meta Ads · 18 clientes</div>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <div class="live"><div class="live-dot"></div><span id="liveText">Cargando...</span></div>
+    <button class="btn-sm" onclick="loadAll()">↻ Actualizar</button>
+    <div style="font-size:10px;color:rgba(255,255,255,.35)" id="hdrTime"></div>
+  </div>
+</header>
+
+<div class="fbar">
+  <span class="fl">Desde:</span>
+  <input type="date" class="fi" id="fDesde" onchange="loadAll()"/>
+  <span style="font-size:11px;color:var(--ink3)">→</span>
+  <span class="fl">Hasta:</span>
+  <input type="date" class="fi" id="fHasta" onchange="loadAll()"/>
+  <div class="fsep"></div>
+  <input type="search" class="search-box" id="searchBox" placeholder="Buscar cliente..." oninput="filterCards()"/>
+  <button class="btn-clear" onclick="clearFilters()">✕ Limpiar</button>
+  <div class="last-upd">Actualizado: <span id="lastUpd">—</span></div>
+</div>
+
+<div class="summary">
+  <!-- KPI SUMMARY -->
+  <div class="sum-grid">
+    <div class="sum-kpi" style="--acc:#3B82F6"><div class="sk-label">💰 Inversión total</div><div class="sk-val" id="sumInv">—</div><div class="sk-sub">todos los clientes</div></div>
+    <div class="sum-kpi" style="--acc:#8B5CF6"><div class="sk-label">👁 Alcance total</div><div class="sk-val" id="sumAlc">—</div><div class="sk-sub">personas únicas</div></div>
+    <div class="sum-kpi" style="--acc:#06B6D4"><div class="sk-label">📢 Impresiones</div><div class="sk-val" id="sumImp">—</div><div class="sk-sub">total portafolio</div></div>
+    <div class="sum-kpi" style="--acc:#10B981"><div class="sk-label">🎯 Leads totales</div><div class="sk-val" id="sumLeads">—</div><div class="sk-sub">todos los clientes</div></div>
+    <div class="sum-kpi" style="--acc:#F59E0B"><div class="sk-label">💵 CPL promedio</div><div class="sk-val" id="sumCpl">—</div><div class="sk-sub">costo por lead</div></div>
+  </div>
+
+  <!-- CHARTS -->
+  <div class="charts-row">
+    <div class="card"><div class="card-h"><div class="card-t">💰 Inversión por cliente</div><div class="card-sub" id="chartPeriod">—</div></div><div style="position:relative;height:220px"><canvas id="chartInv"></canvas></div></div>
+    <div class="card"><div class="card-h"><div class="card-t">🎯 Leads por cliente</div></div><div style="position:relative;height:220px"><canvas id="chartLeads"></canvas></div></div>
+  </div>
+
+  <!-- SORT -->
+  <div class="sort-row">
+    <span class="fl">Ordenar por:</span>
+    <button class="sort-btn active" onclick="sortBy('name',this)">Nombre</button>
+    <button class="sort-btn" onclick="sortBy('spend',this)">Inversión</button>
+    <button class="sort-btn" onclick="sortBy('leads',this)">Leads</button>
+    <button class="sort-btn" onclick="sortBy('cpl',this)">CPL</button>
+    <button class="sort-btn" onclick="sortBy('ctr',this)">CTR</button>
+  </div>
+
+  <!-- CLIENT CARDS -->
+  <div class="section-title">Portafolio de clientes <span id="clientCount">18</span></div>
+  <div class="client-grid" id="clientGrid"></div>
+</div>
+
+<footer>IncuantaQ · Dashboard Maestro Meta Ads · <span id="footerTime"></span></footer>
+
+<script>
+var TOKEN = 'EAAmsSgy5ZAdoBSRUHF7KDEZC0FQtJ5thy3biu1spuyVc0XVSvrU0KOwu7zlJsaY2mTTJ4AysFmQvIJ3jlk85KXUEE9Asne4QTwMq5bkm1qF4Mi6HYv6xjHCPcaEk1xUkUdJcgBrT8Ph23YRpQ7uMLRaozK2MemJFsml32ZAYZCax8xaizAWewhrZBlfNKflwS';
+var CLIENTS = [{"name": "Distriburguer", "id": "act_952053965652281", "color": "#EF4444", "icon": "🍔", "url": "https://cuentasincuanatq-sketch.github.io/distriburguer-dashboard"}, {"name": "Flora Romo", "id": "act_1712204613480141", "color": "#EC4899", "icon": "🌿", "url": "https://cuentasincuanatq-sketch.github.io/flora-romo-dashboard"}, {"name": "Jhones Pig", "id": "act_1909629236215014", "color": "#F97316", "icon": "🐷", "url": "https://cuentasincuanatq-sketch.github.io/jhones-pig-dashboard"}, {"name": "Movi Group", "id": "act_25727783160152444", "color": "#1E56A0", "icon": "🚗", "url": "https://cuentasincuanatq-sketch.github.io/movi-dashboard"}, {"name": "La Salette School", "id": "act_909843286333614", "color": "#2952C4", "icon": "🎓", "url": "https://cuentasincuanatq-sketch.github.io/la-salette-dashboard"}, {"name": "Benz Master", "id": "act_2474332716416313", "color": "#475569", "icon": "🚘", "url": "https://cuentasincuanatq-sketch.github.io/benz-master-dashboard"}, {"name": "Storage Minibodegas", "id": "act_1678991079911649", "color": "#F59E0B", "icon": "📦", "url": "https://cuentasincuanatq-sketch.github.io/storage-minibodegas-dashboard"}, {"name": "Suministros Digitales", "id": "act_604569647899551", "color": "#16A34A", "icon": "💻", "url": "https://cuentasincuanatq-sketch.github.io/suministros-dashboard"}, {"name": "Transportes Activos", "id": "act_1244744807871736", "color": "#1B3F72", "icon": "🚌", "url": "https://cuentasincuanatq-sketch.github.io/transportes-activos-plus-dashboard"}, {"name": "HyG Abogados", "id": "act_169171834358185", "color": "#D4AF37", "icon": "⚖️", "url": "https://cuentasincuanatq-sketch.github.io/hyg-abogados-dashboard"}, {"name": "Multimarcas HINO", "id": "act_2119530068860323", "color": "#C0001A", "icon": "🚛", "url": "https://cuentasincuanatq-sketch.github.io/multimarcas-hino-dashboard"}, {"name": "My Dental Life", "id": "act_858071407309170", "color": "#7C3AED", "icon": "🦷", "url": "https://cuentasincuanatq-sketch.github.io/my-dental-life-dashboard"}, {"name": "Carolina Salamanca", "id": "act_1013208350682564", "color": "#DB2777", "icon": "🏠", "url": "https://cuentasincuanatq-sketch.github.io/carolina-salamanca-dashboard"}, {"name": "DFC Ferretería", "id": "act_4425709374364417", "color": "#EA580C", "icon": "🔧", "url": "https://cuentasincuanatq-sketch.github.io/dfc-ferreteria-dashboard"}, {"name": "Fútbol Total", "id": "act_7383657991678021", "color": "#15803D", "icon": "⚽", "url": "https://cuentasincuanatq-sketch.github.io/futbol-total-dashboard"}, {"name": "Tienda Ideal", "id": "act_2415346125510619", "color": "#6D28D9", "icon": "🛍️", "url": "https://cuentasincuanatq-sketch.github.io/tienda-ideal-dashboard"}, {"name": "Carros de Colombia", "id": "act_1741478373522109", "color": "#DC2626", "icon": "🚙", "url": "https://cuentasincuanatq-sketch.github.io/carros-colombia-jj-dashboard"}, {"name": "Ingeniería Alimentos", "id": "act_2001354217420030", "color": "#2E7D32", "icon": "🌾", "url": "https://cuentasincuanatq-sketch.github.io/ingenieria-alimentos-dashboard"}];
+var RESULTS = {};
+var SORT_KEY = 'name';
+var CHARTS = {};
+
+function fmt(n){return Math.round(parseFloat(n)||0).toLocaleString('es-CO');}
+function fmtM(n){var v=parseFloat(n)||0;if(v>=1000000)return(v/1000000).toFixed(1)+'M';if(v>=1000)return(v/1000).toFixed(0)+'K';return Math.round(v).toLocaleString('es-CO');}
+function fmtC(n){return'$'+Math.round(parseFloat(n)||0).toLocaleString('es-CO');}
+function fmtCpl(spend,leads){if(!leads||leads==0)return'—';return fmtC(spend/leads);}
+function fmtCtr(v){return(parseFloat(v)||0).toFixed(2)+'%';}
+function fmtCpm(v){return'$'+Math.round(parseFloat(v)||0).toLocaleString('es-CO');}
+function setTime(){var t=new Date().toLocaleString('es-CO');['hdrTime','footerTime'].forEach(function(id){var e=document.getElementById(id);if(e)e.textContent=t;});}
+
+function getDateRange(){
+  var desde=document.getElementById('fDesde').value;
+  var hasta=document.getElementById('fHasta').value;
+  if(desde&&hasta)return{since:desde,until:hasta};
+  var now=new Date();
+  var since=new Date(now.getFullYear(),now.getMonth(),1);
+  var until=now;
+  function pad(n){return String(n).padStart(2,'0');}
+  return{
+    since:since.getFullYear()+'-'+pad(since.getMonth()+1)+'-'+pad(since.getDate()),
+    until:until.getFullYear()+'-'+pad(until.getMonth()+1)+'-'+pad(until.getDate())
+  };
+}
+
+function setDefaultDates(){
+  var now=new Date();
+  var since=new Date(now.getFullYear(),now.getMonth(),1);
+  function pad(n){return String(n).padStart(2,'0');}
+  document.getElementById('fDesde').value=since.getFullYear()+'-'+pad(since.getMonth()+1)+'-'+pad(since.getDate());
+  document.getElementById('fHasta').value=now.getFullYear()+'-'+pad(now.getMonth()+1)+'-'+pad(now.getDate());
+}
+
+function clearFilters(){
+  setDefaultDates();
+  document.getElementById('searchBox').value='';
+  loadAll();
+}
+
+function buildProxyUrl(accountId,since,until){
+  var fields='spend,reach,impressions,clicks,ctr,cpm,actions';
+  var params='endpoint=insights&fields='+encodeURIComponent(fields)+'&date_preset=&time_range='+encodeURIComponent(JSON.stringify({since:since,until:until}))+'&level=account';
+  return'https://graph.facebook.com/v19.0/'+accountId+'/insights?access_token='+TOKEN+'&fields='+encodeURIComponent(fields)+'&time_range='+encodeURIComponent(JSON.stringify({since:since,until:until}))+'&level=account';
+}
+
+function fetchClient(client,since,until){
+  var url='https://graph.facebook.com/v19.0/'+client.id+'/insights?access_token='+TOKEN+'&fields=spend,reach,impressions,clicks,ctr,cpm,actions&time_range='+encodeURIComponent(JSON.stringify({since:since,until:until}))+'&level=account';
+  return fetch(url).then(function(r){return r.json();}).then(function(d){
+    if(d.error){return{error:d.error.message};}
+    var row=d.data&&d.data[0]?d.data[0]:{};
+    var leads=0;
+    if(row.actions){row.actions.forEach(function(a){if(a.action_type==='lead'||a.action_type==='onsite_conversion.lead_grouped')leads+=parseFloat(a.value)||0;});}
+    return{
+      spend:parseFloat(row.spend)||0,
+      reach:parseFloat(row.reach)||0,
+      impressions:parseFloat(row.impressions)||0,
+      clicks:parseFloat(row.clicks)||0,
+      ctr:parseFloat(row.ctr)||0,
+      cpm:parseFloat(row.cpm)||0,
+      leads:leads
+    };
+  }).catch(function(e){return{error:e.message};});
+}
+
+async function loadAll(){
+  RESULTS={};
+  var range=getDateRange();
+  var period=range.since+' → '+range.until;
+  document.getElementById('chartPeriod').textContent=period;
+  document.getElementById('loadingOverlay').classList.remove('hidden');
+  document.getElementById('loadMsg').textContent='Cargando portafolio...';
+  document.getElementById('loadSub').textContent='0 / '+CLIENTS.length+' clientes';
+  document.getElementById('progressFill').style.width='0%';
+  renderCards(range);
+  var loaded=0;
+  var promises=CLIENTS.map(function(c){
+    return fetchClient(c,range.since,range.until).then(function(res){
+      RESULTS[c.id]=res;
+      loaded++;
+      var pct=Math.round(loaded/CLIENTS.length*100);
+      document.getElementById('progressFill').style.width=pct+'%';
+      document.getElementById('loadSub').textContent=loaded+' / '+CLIENTS.length+' clientes';
+      updateCard(c,res);
+    });
+  });
+  await Promise.all(promises);
+  document.getElementById('loadingOverlay').classList.add('hidden');
+  document.getElementById('lastUpd').textContent=new Date().toLocaleTimeString('es-CO');
+  updateSummary();
+  updateCharts();
+  var total=CLIENTS.filter(function(c){return RESULTS[c.id]&&!RESULTS[c.id].error&&RESULTS[c.id].spend>0;}).length;
+  document.getElementById('liveText').textContent=total+' clientes activos';
+}
+
+function sortBy(key,btn){
+  SORT_KEY=key;
+  document.querySelectorAll('.sort-btn').forEach(function(b){b.classList.remove('active');});
+  btn.classList.add('active');
+  var range=getDateRange();
+  renderCards(range);
+  CLIENTS.forEach(function(c){if(RESULTS[c.id])updateCard(c,RESULTS[c.id]);});
+}
+
+function getSortedClients(){
+  var list=CLIENTS.slice();
+  list.sort(function(a,b){
+    if(SORT_KEY==='name')return a.name.localeCompare(b.name);
+    var ra=RESULTS[a.id]||{};var rb=RESULTS[b.id]||{};
+    if(SORT_KEY==='spend')return(rb.spend||0)-(ra.spend||0);
+    if(SORT_KEY==='leads')return(rb.leads||0)-(ra.leads||0);
+    if(SORT_KEY==='cpl'){var ca=ra.leads?ra.spend/ra.leads:999999;var cb=rb.leads?rb.spend/rb.leads:999999;return ca-cb;}
+    if(SORT_KEY==='ctr')return(rb.ctr||0)-(ra.ctr||0);
+    return 0;
+  });
+  return list;
+}
+
+function renderCards(range){
+  var sorted=getSortedClients();
+  var html='';
+  sorted.forEach(function(c){
+    html+='<div class="ccard" id="card-'+c.id+'" onclick="window.open(\''+c.url+'\',\'_blank\')">'+
+      '<div class="ccard-top" style="background:'+c.color+'"></div>'+
+      '<div class="ccard-body">'+
+        '<div class="ccard-hdr">'+
+          '<div class="ccard-id">'+
+            '<div class="ccard-ic" style="background:'+c.color+'22">'+c.icon+'</div>'+
+            '<div>'+
+              '<div class="ccard-name">'+c.name+'</div>'+
+              '<a class="ccard-link" href="'+c.url+'" target="_blank" onclick="event.stopPropagation()">↗ ver dashboard</a>'+
+            '</div>'+
+          '</div>'+
+          '<span class="ccard-status st-load" id="st-'+c.id+'">⏳ Cargando</span>'+
+        '</div>'+
+        '<div class="metrics">'+
+          '<div class="met"><div class="met-l">💰 Inversión</div><div class="met-v" style="color:'+c.color+'" id="mv-spend-'+c.id+'">—</div></div>'+
+          '<div class="met"><div class="met-l">👁 Alcance</div><div class="met-v" id="mv-reach-'+c.id+'">—</div></div>'+
+          '<div class="met"><div class="met-l">📢 Impres.</div><div class="met-v" id="mv-imp-'+c.id+'">—</div></div>'+
+          '<div class="met"><div class="met-l">🖱 Clics</div><div class="met-v" id="mv-clicks-'+c.id+'">—</div></div>'+
+        '</div>'+
+        '<div class="metrics-2">'+
+          '<div class="met"><div class="met-l">📊 CTR</div><div class="met-v" id="mv-ctr-'+c.id+'">—</div></div>'+
+          '<div class="met"><div class="met-l">💵 CPM</div><div class="met-v" id="mv-cpm-'+c.id+'">—</div></div>'+
+          '<div class="met"><div class="met-l">🎯 Leads</div><div class="met-v" style="color:#16A34A" id="mv-leads-'+c.id+'">—</div></div>'+
+          '<div class="met"><div class="met-l">💲 CPL</div><div class="met-v" style="color:#D97706" id="mv-cpl-'+c.id+'">—</div></div>'+
+        '</div>'+
+      '</div>'+
+      '<div class="ccard-footer">'+
+        '<span class="cf-left" id="cf-'+c.id+'">ID: '+c.id+'</span>'+
+        '<a class="cf-right" href="'+c.url+'" target="_blank" onclick="event.stopPropagation()">Abrir dashboard →</a>'+
+      '</div>'+
+    '</div>';
+  });
+  document.getElementById('clientGrid').innerHTML=html;
+  document.getElementById('clientCount').textContent=sorted.length;
+}
+
+function updateCard(c,res){
+  if(res.error){
+    var st=document.getElementById('st-'+c.id);if(st)st.className='ccard-status st-err';if(st)st.textContent='⚠ Error';
+    ['spend','reach','imp','clicks','ctr','cpm','leads','cpl'].forEach(function(k){var e=document.getElementById('mv-'+k+'-'+c.id);if(e)e.textContent='—';});
+    return;
+  }
+  var st=document.getElementById('st-'+c.id);
+  if(st){st.className='ccard-status st-ok';st.textContent=res.spend>0?'✓ Activo':'◎ Sin datos';}
+  var e=function(id){return document.getElementById(id);};
+  if(e('mv-spend-'+c.id))e('mv-spend-'+c.id).textContent=fmtC(res.spend);
+  if(e('mv-reach-'+c.id))e('mv-reach-'+c.id).textContent=fmtM(res.reach);
+  if(e('mv-imp-'+c.id))e('mv-imp-'+c.id).textContent=fmtM(res.impressions);
+  if(e('mv-clicks-'+c.id))e('mv-clicks-'+c.id).textContent=fmtM(res.clicks);
+  if(e('mv-ctr-'+c.id))e('mv-ctr-'+c.id).textContent=fmtCtr(res.ctr);
+  if(e('mv-cpm-'+c.id))e('mv-cpm-'+c.id).textContent=fmtCpm(res.cpm);
+  if(e('mv-leads-'+c.id))e('mv-leads-'+c.id).textContent=fmt(res.leads);
+  if(e('mv-cpl-'+c.id))e('mv-cpl-'+c.id).textContent=fmtCpl(res.spend,res.leads);
+  if(e('cf-'+c.id))e('cf-'+c.id).textContent=fmtC(res.spend)+' invertido';
+}
+
+function updateSummary(){
+  var totSpend=0,totReach=0,totImp=0,totLeads=0;
+  CLIENTS.forEach(function(c){var r=RESULTS[c.id]||{};totSpend+=r.spend||0;totReach+=r.reach||0;totImp+=r.impressions||0;totLeads+=r.leads||0;});
+  document.getElementById('sumInv').textContent=fmtC(totSpend);
+  document.getElementById('sumAlc').textContent=fmtM(totReach);
+  document.getElementById('sumImp').textContent=fmtM(totImp);
+  document.getElementById('sumLeads').textContent=fmt(totLeads);
+  document.getElementById('sumCpl').textContent=totLeads>0?fmtC(totSpend/totLeads):'—';
+}
+
+function updateCharts(){
+  var tf={family:'Sora',size:10},tc='#64748B',gc='rgba(0,0,0,0.04)';
+  var sorted=CLIENTS.slice().sort(function(a,b){return(RESULTS[b.id]||{}).spend-(RESULTS[a.id]||{}).spend;}).slice(0,12);
+  var labels=sorted.map(function(c){return c.name;});
+  var invData=sorted.map(function(c){return(RESULTS[c.id]||{}).spend||0;});
+  var leadsData=sorted.map(function(c){return(RESULTS[c.id]||{}).leads||0;});
+  var colors=sorted.map(function(c){return c.color;});
+  if(CHARTS.inv)CHARTS.inv.destroy();
+  CHARTS.inv=new Chart(document.getElementById('chartInv'),{type:'bar',data:{labels:labels,datasets:[{label:'Inversión',data:invData,backgroundColor:colors,borderRadius:6,borderSkipped:false}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:tc,font:tf,maxRotation:35},grid:{display:false}},y:{ticks:{color:tc,font:tf,callback:function(v){return'$'+Math.round(v/1000)+'K';}},grid:{color:gc}}}}});
+  if(CHARTS.leads)CHARTS.leads.destroy();
+  var lSorted=CLIENTS.slice().sort(function(a,b){return(RESULTS[b.id]||{}).leads-(RESULTS[a.id]||{}).leads;}).slice(0,12);
+  CHARTS.leads=new Chart(document.getElementById('chartLeads'),{type:'bar',data:{labels:lSorted.map(function(c){return c.name;}),datasets:[{label:'Leads',data:lSorted.map(function(c){return(RESULTS[c.id]||{}).leads||0;}),backgroundColor:lSorted.map(function(c){return c.color;}),borderRadius:6,borderSkipped:false}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:tc,font:tf,maxRotation:35},grid:{display:false}},y:{ticks:{color:tc,font:tf},grid:{color:gc}}}}});
+}
+
+function filterCards(){
+  var q=document.getElementById('searchBox').value.toLowerCase();
+  var cards=document.getElementById('clientGrid').children;
+  var visible=0;
+  CLIENTS.forEach(function(c){
+    var card=document.getElementById('card-'+c.id);
+    if(!card)return;
+    var match=!q||c.name.toLowerCase().includes(q);
+    card.style.display=match?'':'none';
+    if(match)visible++;
+  });
+  document.getElementById('clientCount').textContent=visible;
+}
+
+setTime();setInterval(setTime,60000);
+setDefaultDates();
+window.addEventListener('DOMContentLoaded',loadAll);
+</script>
+</body>
+</html>
